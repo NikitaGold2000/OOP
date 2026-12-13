@@ -10,6 +10,32 @@ class Student:
         self.grades = {}
     def add_courses(self, course_name):
         self.finished_courses.append(course_name)
+
+    def __str__(self):
+            return (
+                f'1. Имя: {self.name}\n2. Фамилия: {self.surname}\n3. Средняя оценка за домашние задания: {sum(self.grades) / len(self.grades)}\n'
+                f'4. Курсы в процессе изучения: {self.courses_in_progress}\n'
+                f'5. Завершенные курсы: {self.finished_courses}\n'
+                f'6. Курсы в процессе изучения: {self.courses_in_progress}\n'
+                f'7. Завершенные курсы: {self.finished_courses}\n'
+            )
+
+    def average(self):
+        if not self.grades:
+             return 0.0
+        return sum(self.grades) / len(self.grades)
+        
+
+    def __lt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.average() < other.average()
+
+    def __gt__(self, other):
+        if not isinstance(other, Student):
+            return NotImplemented
+        return self.average() > other.average()
+    
     def rate_lecture(self, lecturer, course, grade):
         if isinstance(lecturer, Lecturer) and course in self.courses_in_progress:
             if course in lecturer.grades:
@@ -30,11 +56,30 @@ class Lecturer(Mentor):
     def __init__(self, name, surname):
         super().__init__(name, surname)
         self.grades = {}
-
+    def __str__(self):
+        return f'1. Имя: {self.name}\n2. Фамилия: {self.surname}\n3. Средняя оценка за лекции: {sum(self.grades) / len(self.grades)}'
+    def average(self):
+        if not self.grades:
+            return 0.0
+        return sum(self.grades) / len(self.grades)
+            
+    
+    def __lt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self.average() < other.average()
+    
+    def __gt__(self, other):
+        if not isinstance(other, Lecturer):
+            return NotImplemented
+        return self.average() > other.average()
+        
 class Reviewer(Mentor):
     def __init__(self, name, surname):
         super().__init__(name, surname)
-        
+
+    def __str__(self):
+        return f'1. Имя: {self.name}\n2. Фамилия: {self.surname}'
 
     def rate_hw(self, student, course, grade):
             if isinstance(student, Student) and course in self.courses_attached and course in student.courses_in_progress:
@@ -44,6 +89,7 @@ class Reviewer(Mentor):
                     student.grades[course] = [grade]
             else:
                 return 'Ошибка'
+    
 
 best_student = Student('Ruoy', 'Eman', 'your_gender')
 best_student.courses_in_progress += ['Python']
@@ -79,3 +125,9 @@ print(student.rate_lecture(lecturer, 'С++', 8))      # Ошибка
 print(student.rate_lecture(reviewer, 'Python', 6))   # Ошибка
  
 print(lecturer.grades)  # {'Python': [7]}
+
+some_reviewer = Reviewer('Some', 'Buddy')
+print(some_reviewer)
+
+some_lecture = Lecturer('Some' , 'Buddy')
+print(some_lecture)
